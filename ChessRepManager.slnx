@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="ChessRepManager/ChessRepManager.vcxproj" Id="bfe0c016-8a03-4d82-89e2-02356d6b191d" />
+</Solution>

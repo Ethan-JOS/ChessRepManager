@@ -139,22 +139,30 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="application.cpp" />
     <ClCompile Include="console.cpp" />
-    <ClCompile Include="Partie.cpp" />
+    <ClCompile Include="repertoire.cpp" />
     <ClCompile Include="requete.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="noeud.cpp" />
     <ClCompile Include="coup.cpp" />
-    <ClCompile Include="coup.h" />
-    <ClCompile Include="enums.h" />
     <ClCompile Include="plateau.cpp" />
-    <ClCompile Include="plateau.h" />
+    <ClCompile Include="sauvegarde.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="application.h" />
     <ClInclude Include="console.h" />
+    <ClInclude Include="coup.h" />
+    <ClInclude Include="enums.h" />
+    <ClInclude Include="noeud.h" />
+    <ClInclude Include="plateau.h" />
     <ClInclude Include="chess.hpp" />
     <ClInclude Include="httplib.h" />
-    <ClInclude Include="Partie.h" />
+    <ClInclude Include="repertoire.h" />
     <ClInclude Include="requete.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="test.rep" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

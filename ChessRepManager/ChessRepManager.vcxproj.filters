@@ -25,19 +25,19 @@
     <Filter Include="Fichiers sources\lichess">
       <UniqueIdentifier>{f0b8e9d7-a15d-4a3a-95ed-9dd185a1bfe5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Fichiers sources\sauvegarde">
+      <UniqueIdentifier>{44f9b645-d54b-440f-9e3c-49bb74d9c21d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
-    <ClCompile Include="coup.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClCompile>
     <ClCompile Include="coup.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
-    <ClCompile Include="plateau.h">
-      <Filter>Fichiers d%27en-tête</Filter>
+    <ClCompile Include="noeud.cpp">
+      <Filter>Fichiers sources</Filter>
     </ClCompile>
     <ClCompile Include="plateau.cpp">
       <Filter>Fichiers sources</Filter>
@@ -45,13 +45,16 @@
     <ClCompile Include="console.cpp">
       <Filter>Fichiers sources\affichage</Filter>
     </ClCompile>
-    <ClCompile Include="enums.h">
-      <Filter>Fichiers d%27en-tête</Filter>
-    </ClCompile>
     <ClCompile Include="requete.cpp">
       <Filter>Fichiers sources\lichess</Filter>
     </ClCompile>
-    <ClCompile Include="Partie.cpp">
+    <ClCompile Include="application.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="sauvegarde.cpp">
+      <Filter>Fichiers sources\sauvegarde</Filter>
+    </ClCompile>
+    <ClCompile Include="repertoire.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
   </ItemGroup>
@@ -68,8 +71,26 @@
     <ClInclude Include="requete.h">
       <Filter>Fichiers d%27en-tête\lichess</Filter>
     </ClInclude>
-    <ClInclude Include="Partie.h">
+    <ClInclude Include="coup.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
+    <ClInclude Include="enums.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="noeud.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="plateau.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="application.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+    <ClInclude Include="repertoire.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="test.rep" />
   </ItemGroup>
 </Project>

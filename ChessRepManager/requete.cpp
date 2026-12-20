@@ -1,21 +1,18 @@
+#define _CRT_SECURE_NO_WARNINGS
 #define CPPHTTPLIB_OPENSSL_SUPPORT
 #include "httplib.h"
 #include <nlohmann/json.hpp>
 #include "requete.h"
 #include <cstdlib>
-#include <iostream>
-#include "coup.h"
 
 using namespace std;
 using json = nlohmann::json;
 
-
-
 Coup coupLePlusJoue(const vector<Coup>& historique, const string& ratings)
 {
-
-    //INVISIBILISER TOKEN !
-    string token = "lip_dNViiPb30kqYTWoSdB7Z";
+    const char* token = std::getenv("LICHESS_TOKEN");
+    if (token == nullptr)
+        throw LichessException("variable d'environnement LICHESS_TOKEN absente");
 
     string play;
     for (const Coup& coup : historique)
@@ -41,6 +38,6 @@ Coup coupLePlusJoue(const vector<Coup>& historique, const string& ratings)
     return Coup(j["moves"][0]["uci"].get<string>());
 }
 
-Coup coupLePlusJoue(const Partie& partie, const string& ratings) {
-    return coupLePlusJoue(partie.getHistorique(), ratings);
+Coup coupLePlusJoue(const Repertoire& repertoire, const string& ratings) {
+    return coupLePlusJoue(repertoire.getHistorique(), ratings);
 }

@@ -27,6 +27,10 @@ std::string Application::traiterCommande(const std::string& entree) {
 		return f.str();
 	}
 
+	if (entree == "fen") {
+		return "FEN : " + repCourant->getPlateau().toFEN(repCourant->getTour());
+	}
+
 	if (entree == "save") {
 		try
 		{
@@ -41,7 +45,8 @@ std::string Application::traiterCommande(const std::string& entree) {
 
 	try {
 		repertoire.jouerCoup(entree);
-		repertoire.jouerCoup(coupLePlusJoue(repertoire, "1600,1800"));
+		Coup coup = coupLePlusJoue(repertoire, "1600,1800");
+		repertoire.jouerCoup(coup);
 	}
 	catch (const std::exception& e) {
 		return e.what();

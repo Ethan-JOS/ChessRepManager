@@ -27,7 +27,7 @@ public:
 
 	std::vector<Coup> getHistorique() const;
 
-	void jouerCoup(const Coup& c);
+	void jouerCoup(Coup& c);
 	void jouerCoup(const std::string& uci);
 
 	void remonter();

@@ -8,19 +8,20 @@ Repertoire::Repertoire(const std::string& nom, const std::string& coups) : nom(n
 }
 
 Repertoire::Repertoire(const std::string& nom, const std::vector<Coup>& coups) : nom(nom) {
-	for (const Coup& c : coups) {
+	for (auto c : coups) {
 		jouerCoup(c);
 	}
 }
 
-void Repertoire::jouerCoup(const Coup& c) {
+void Repertoire::jouerCoup(Coup& c) {
 	plateau.jouerCoup(c, tour);
 	courant = &courant->ajouterEnfant(c);
 	tour = !tour;
 }
 
 void Repertoire::jouerCoup(const std::string& uci) {
-	jouerCoup(Coup(uci));
+	Coup c(uci);
+	jouerCoup(c);
 }
 
 std::vector<Coup> Repertoire::getHistorique() const {

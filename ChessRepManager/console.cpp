@@ -1,6 +1,5 @@
 #include "console.h"
 #include "application.h"
-#include <cstring>
 #include <iostream>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -18,43 +17,20 @@ void effacerEcran() {
 	std::cout << "\x1b[2J\x1b[H" << std::flush;
 }
 
-static void BitToStr(uint8_t ligne, char c, char* buffer) {
-	for (int i = 0; i < 8; i++) {
-		if (ligne % 2) {
-			buffer[i] = c;
-		}
-		ligne >>= 1;
-	}
-}
-
 std::ostream& operator<<(std::ostream& f, const Coup& c) {
 	f << c.toUCI();
 	return f;
 }
 
 std::ostream& operator<<(std::ostream& f, const Plateau& p) {
-	char output[9];
-	uint8_t ligneB;
-	uint8_t ligneN;
-	int decalage = 7;
-	for (Ligne l = l1; l >= l8; l++) {
-		std::memset(output, '.', 8);
-		output[8] = '\0';
-		for (Piece piece = Pawn; piece <= King; piece++) {
-			ligneB = static_cast<uint8_t>((l & p.getPieces(Blanc, piece)) >> (8 * decalage));
-			ligneN = static_cast<uint8_t>((l & p.getPieces(Noir, piece)) >> (8 * decalage));
-			BitToStr(ligneB, toChar(piece, Blanc), output);
-			BitToStr(ligneN, toChar(piece, Noir), output);
-		}
-		decalage--;
+	for (int i = 7; i >= 0; i--) {
 		f << "     ";
-		for (int i = 0; i < 8; i++) {
-			f << output[i] << ' ';
+		for (char ch : p.rangee(i)) {
+			f << ch << ' ';
 		}
-		f<<"\n";
-		
+		f << "\n";
 	}
-	f<<"\n";
+	f << "\n";
 	return f;
 }
 

@@ -18,7 +18,7 @@ static std::uint64_t caseVersBit(char file, char rang) {
 	return 1ULL << (8 * lig + col);
 }
 
-static std::string bitVersCase(std::uint64_t bit) {
+std::string bitVersCase(std::uint64_t bit) {
 	int indice = indice_1(bit);
 
 	std::string str;
@@ -38,4 +38,11 @@ Coup::Coup(const std::string& uci) {
 std::string Coup::toUCI() const {
 	if (dep == 0 || dest == 0) return "";
 	return bitVersCase(dep) + bitVersCase(dest);
+}
+
+std::string Coup::toALG() const {
+	if (dep == 0 || dest == 0) return "";
+	std::string alg;
+	if (piece && *piece != Pawn) alg += toChar(*piece);
+	return alg + bitVersCase(dest);
 }

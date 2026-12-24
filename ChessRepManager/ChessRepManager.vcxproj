@@ -141,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="application.cpp" />
     <ClCompile Include="console.cpp" />
+    <ClCompile Include="mode.cpp" />
     <ClCompile Include="repertoire.cpp" />
     <ClCompile Include="requete.cpp" />
     <ClCompile Include="main.cpp" />
@@ -154,6 +155,7 @@
     <ClInclude Include="console.h" />
     <ClInclude Include="coup.h" />
     <ClInclude Include="enums.h" />
+    <ClInclude Include="mode.h" />
     <ClInclude Include="noeud.h" />
     <ClInclude Include="plateau.h" />
     <ClInclude Include="chess.hpp" />

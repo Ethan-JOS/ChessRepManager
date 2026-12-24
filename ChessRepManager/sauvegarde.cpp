@@ -4,16 +4,22 @@
 
 using namespace std;
 
-void Application::sauvegarder() const {
-	ofstream fichier(repCourant->getNom());
+void Repertoire::sauvegarder() const {
+
+	ofstream fichier(getNom());
 	if (!fichier.is_open()) throw runtime_error("Echec à l'ouverture du fichier");
-	
-	repCourant->sauvegarder(fichier);
+
+	racine->ecrire(fichier);
 }
 
-void Application::charger() {
-	ifstream fichier(repCourant->getNom());
+void Repertoire::charger() {
+	ifstream fichier(getNom());
 	if (!fichier.is_open()) return;
+	
+	auto nouveau = std::make_unique<Noeud>();
+	nouveau->lire(fichier);
 
-	repCourant->charger(fichier);
+	racine = std::move(nouveau);
+	courant = racine.get();
+	plateau = Plateau();
 }

@@ -17,7 +17,9 @@ public:
 	const Coup& getCoup() const { return coup; }
 	Noeud* getParent() const { return parent; }
 
+	
 	Noeud& ajouterEnfant(const Coup& c);
+	std::vector<Coup> getCoupsSuivants() const;
 
 	void ecrire(std::ostream& f) const;
 

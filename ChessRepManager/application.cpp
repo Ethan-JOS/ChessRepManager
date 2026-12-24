@@ -12,44 +12,48 @@ void Application::setRep(const std::string& nom) {
 	const std::string nomRep = nom + ".rep";
 	auto [it, nouveau] = reps.try_emplace(nomRep, Repertoire(nomRep));
 	repCourant = &(it->second);
-	if (nouveau) charger();
+	if (nouveau) repCourant->charger();
+}
+
+void Application::switchMode() {
+	Mode* m;
+	if (typeid(*mode) == typeid(Edition)) m = new Entrainement;
+	else m = new Edition;
+	delete mode;
+	mode = m;
+}
+
+std::string Application::infos() {
+	std::stringstream s;
+	s << "Répertoire actuel : " << getNomRepertoire() << "\n\n";
+	s << getRepertoire().getPlateau();
+	s << mode ->infos(repCourant);
+
+	return s.str();
 }
 
 std::string Application::traiterCommande(const std::string& entree) {
-	if (repCourant == nullptr) return "Aucun répertoire sélectionné.";
-	Repertoire& repertoire = *repCourant;
-
-	if (entree == "rem") repertoire.remonter();
-
-	if (entree == "rem" || entree == "hist") {
-		std::stringstream f;
-		f << repertoire.getHistorique();
-		return f.str();
-	}
-
-	if (entree == "fen") {
-		return "FEN : " + repCourant->getPlateau().toFEN(repCourant->getTour());
-	}
-
-	if (entree == "save") {
-		try
-		{
-			sauvegarder();
-		}
-		catch (const std::exception& e)
-		{
-			return e.what();
-		}
-	return "";
-	}
-
 	try {
-		repertoire.jouerCoup(entree);
-		Coup coup = coupLePlusJoue(repertoire, "1600,1800");
-		repertoire.jouerCoup(coup);
+		if (entree == "mode") {
+			switchMode();
+			return "";
+		}
+		
+		if (entree == "rem") repCourant->remonter(2);
+
+		if (entree == "rem" || entree == "hist") {
+			std::stringstream f;
+			f << repCourant->getCheminCourant();
+			return f.str();
+		}
+
+		if (entree == "fen") {
+			return "FEN : " + repCourant->getPlateau().toFEN();
+		}
+
+		return mode->traiterCommande(entree, repCourant);
 	}
 	catch (const std::exception& e) {
 		return e.what();
 	}
-	return "";
 }

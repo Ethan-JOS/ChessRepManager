@@ -15,23 +15,20 @@ class Repertoire {
 	Noeud* courant = racine.get();
 
 	Plateau plateau;
-	Couleur tour = Blanc;
 
 public:
-	explicit Repertoire(const std::string& nom, const std::string& coups = "");
-	Repertoire(const std::string& nom, const std::vector<Coup>& coups);
+	explicit Repertoire(const std::string& nom) : nom(nom) {}
 
 	const std::string& getNom() const { return nom; }
 	const Plateau& getPlateau() const { return plateau; }
-	Couleur getTour() const { return tour; }
-
-	std::vector<Coup> getHistorique() const;
+	std::vector<Coup> getCoupsSuivants() const { return courant->getCoupsSuivants(); }
+	std::vector<Coup> getCheminCourant() const;
 
 	void jouerCoup(Coup& c);
 	void jouerCoup(const std::string& uci);
 
-	void remonter();
+	void remonter(size_t nb_coups = 2);
 
-	void sauvegarder(std::ostream& f) const;
-	void charger(std::istream& f);
+	void sauvegarder() const;
+	void charger();
 };

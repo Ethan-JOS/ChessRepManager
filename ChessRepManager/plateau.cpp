@@ -10,16 +10,14 @@ static void BitsToStr(uint8_t ligne, char c, char* buffer) {
 }
 
 Plateau::Plateau(const std::vector<Coup>& coups) {
-	Couleur tour = Blanc;
 	for (auto c : coups) {
-		jouerCoup(c, tour);
-		tour = !tour;
+		jouerCoup(c);
 	}
 }
 
-void Plateau::jouerCoup(Coup& c, Couleur coul) {
-	Pieces& piecesJoueur = (coul == Blanc) ? piecesB : piecesN;
-	Pieces& piecesAdv = (coul == Blanc) ? piecesN : piecesB;
+void Plateau::jouerCoup(Coup& c) {
+	Pieces& piecesJoueur = (trait == Blanc) ? piecesB : piecesN;
+	Pieces& piecesAdv = (trait == Blanc) ? piecesN : piecesB;
 	const std::uint64_t dep = c.getDep();
 	const std::uint64_t dest = c.getDest();
 
@@ -31,7 +29,9 @@ void Plateau::jouerCoup(Coup& c, Couleur coul) {
 	//ROQUE (noté roi -> sa propre tour : e1h1, e1a1, e8h8, e8a8)
 	if (p == King && (piecesJoueur[Rook] & dest)) {
 		roquer(piecesJoueur, dep, dest);
-		compterCoup(coul, false);
+		demiCoups++;
+		if (trait == Noir) numCoup++;
+		trait = !trait;
 		return;
 	}
 
@@ -47,14 +47,14 @@ void Plateau::jouerCoup(Coup& c, Couleur coul) {
 	//PRISE EN PASSANT
 
 	if (p == Pawn && dest == caseSautee) {
-		if (coul == Blanc) piecesAdv[Pawn] &= ~(dest >> 8);
+		if (trait == Blanc) piecesAdv[Pawn] &= ~(dest >> 8);
 		else piecesAdv[Pawn] &= ~(dest << 8);
 	}
 
 	caseSautee = 0;
 	if (p == Pawn) {
-		if (coul == Blanc && dest == dep << 16) caseSautee = dep << 8;
-		if (coul == Noir && dest == dep >> 16) caseSautee = dep >> 8;
+		if (trait == Blanc && dest == dep << 16) caseSautee = dep << 8;
+		if (trait == Noir && dest == dep >> 16) caseSautee = dep >> 8;
 	}
 
 	bool capture = false;
@@ -62,13 +62,9 @@ void Plateau::jouerCoup(Coup& c, Couleur coul) {
 		if (pieces & dest) capture = true;
 		pieces &= ~dest;
 	}
-
-	compterCoup(coul, capture || p == Pawn);
-}
-
-void Plateau::compterCoup(Couleur coul, bool remiseAZero) {
-	demiCoups = remiseAZero ? 0 : demiCoups + 1;
-	if (coul == Noir) numCoup++;
+	demiCoups = (capture || p == Pawn) ? 0 : demiCoups + 1;
+	if (trait == Noir) numCoup++;
+	trait = !trait;
 }
 
 void Plateau::roquer(Pieces& piecesJoueur, std::uint64_t roi, std::uint64_t tour) {
@@ -93,7 +89,7 @@ std::string Plateau::rangee(int i) const {
 	return cases;
 }
 
-std::string Plateau::toFEN(Couleur trait) const {
+std::string Plateau::toFEN() const {
 	std::string fen;
 
 	//Position des pièces vue du côté des blancs. Chaque rangée est décrite de la rangée 8 à la rangée 1.

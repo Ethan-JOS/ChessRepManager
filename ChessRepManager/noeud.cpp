@@ -1,5 +1,8 @@
 #include "noeud.h"
 #include <iostream>
+#include <memory>
+#include <vector>
+#include "coup.h"
 
 Noeud& Noeud::ajouterEnfant(const Coup& c) {
 	for (const auto& enfant : enfants) {
@@ -11,6 +14,15 @@ Noeud& Noeud::ajouterEnfant(const Coup& c) {
 	enfants.push_back(std::make_unique<Noeud>(c, this));
 	return *enfants.back();
 }
+
+std::vector<Coup> Noeud::getCoupsSuivants() const {
+	std::vector<Coup> coups(enfants.size());
+	for (int i = 0; i < coups.size(); i++) {
+		coups[i] = enfants[i].get()->getCoup();
+	}
+	return coups;
+}
+
 
 void Noeud::ecrire(std::ostream& f) const {
 	if(enfants.empty()) return;

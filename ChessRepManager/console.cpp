@@ -31,22 +31,14 @@ std::ostream& operator<<(std::ostream& f, const Plateau& p) {
 		f << "\n";
 	}
 	f << "\n";
+	f << "Trait aux " << ((p.getTrait() == Blanc) ? "blancs." : "noirs.") << "\n";
 	return f;
 }
 
-std::ostream& operator<<(std::ostream& f, const Repertoire& repertoire) {
-	f<<repertoire.getPlateau()<<"\n\n";
-	const std::vector<Coup> hist = repertoire.getHistorique();
-	if (!hist.empty())
-		f << "Dernier coup joué : " << hist.back() << " | ";
-	f << "Trait aux " << ((repertoire.getTour() == Blanc) ? "blancs." : "noirs.") << "\n";
-	return f;
-}
-
-std::ostream& operator<<(std::ostream& f, const std::vector<Coup>& hist) {
-	for (std::size_t i = 0; i < hist.size(); i += 2) {
-		f << i / 2 + 1 << ". " << hist[i];
-		if (i + 1 < hist.size()) f << ' ' << hist[i + 1];
+std::ostream& operator<<(std::ostream& f, const std::vector<Coup>& chemin) {
+	for (std::size_t i = 0; i < chemin.size(); i += 2) {
+		f << i / 2 + 1 << ". " << chemin[i];
+		if (i + 1 < chemin.size()) f << ' ' << chemin[i + 1];
 		f << '\n';
 	}
 	return f;
@@ -54,7 +46,7 @@ std::ostream& operator<<(std::ostream& f, const std::vector<Coup>& hist) {
 
 int lancerConsole() {
 	initConsole();
-	Application app;
+	Application& app = Application::donneInstance();
 	std::string message, entree;
 
 	std::cout<< "Quel répertoire souhaitez vous modifier ? ";
@@ -63,10 +55,10 @@ int lancerConsole() {
 
 	while (true) {
 		effacerEcran();
-		std::cout<<"Répertoire actuel : "<<app.getNomRepertoire()<<"\n\n";
-		std::cout << app.getRepertoire();
+
+		std::cout << app.infos();
 		if (!message.empty()) std::cout << message << "\n";
-		std::cout << "Votre coup (e pour quitter) : ";
+		std::cout << "Votre commande (e pour quitter) : ";
 
 		if (!std::getline(std::cin, entree) || entree == "e") break;
 		message = app.traiterCommande(entree);

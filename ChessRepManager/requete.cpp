@@ -8,69 +8,45 @@
 using namespace std;
 using json = nlohmann::json;
 
-Coup coupLePlusJoue(const vector<Coup>& historique, const string& ratings)
+static json requeteLichess(const string& hote, const string& chemin,
+                           const httplib::Params& params, const httplib::Headers& headers = {})
+{
+    httplib::Client cli(hote);
+
+    auto res = cli.Get(chemin, params, headers);
+    if (!res)
+        throw LichessException("échec de connexion : " + httplib::to_string(res.error()));
+    if (res->status == 404)
+        throw LichessException("position inconnue de Lichess");
+    if (res->status != 200)
+        throw LichessException("erreur HTTP " + to_string(res->status) + " : " + res->body);
+
+    return json::parse(res->body);
+}
+
+Coup Plateau::coupPopulaire(int numero, const string& ratings) const
 {
     const char* token = std::getenv("LICHESS_TOKEN");
     if (token == nullptr)
         throw LichessException("variable d'environnement LICHESS_TOKEN absente");
 
-    string play;
-    for (const Coup& coup : historique)
-        play += play.empty() ? coup.toUCI() : "," + coup.toUCI();
-
-    httplib::Client cli("https://explorer.lichess.org");
     httplib::Headers headers = { { "Authorization", string("Bearer ") + token } };
     httplib::Params params = {
-        { "play", play },{ "ratings", ratings },
-        { "speeds", "blitz,rapid" },{ "moves", "1" }
+        { "fen", toFEN() },{ "ratings", ratings },
+        { "speeds", "blitz,rapid" },{ "moves", std::to_string(numero) }
     };
 
-    auto res = cli.Get("/lichess", params, headers);
-    if (!res)
-        throw LichessException("échec de connexion : " + httplib::to_string(res.error()));
-    if (res->status != 200)
-        throw LichessException("erreur HTTP " + to_string(res->status) + " : " + res->body);
+    json j = requeteLichess("https://explorer.lichess.org", "/lichess", params, headers);
+    if (numero < 1 || j["moves"].size() < static_cast<size_t>(numero))
+        throw LichessException("pas de coup n°" + to_string(numero) + " pour cette position");
 
-    json j = json::parse(res->body);
-    if (j["moves"].empty())
-        throw LichessException("aucun coup connu dans l'explorateur pour cette position");
-
-    return Coup(j["moves"][0]["uci"].get<string>());
+    return Coup(j["moves"][numero - 1]["uci"].get<string>());
 }
 
-//Coup meilleurCoup(const vector<Coup>& historique)
-//{
-//    const char* token = std::getenv("LICHESS_TOKEN");
-//    if (token == nullptr)
-//        throw LichessException("variable d'environnement LICHESS_TOKEN absente");
-//
-//    string play;
-//    for (const Coup& coup : historique)
-//        play += play.empty() ? coup.toUCI() : "," + coup.toUCI();
-//
-//    httplib::Client cli("https://explorer.lichess.org");
-//    httplib::Headers headers = { { "Authorization", string("Bearer ") + token } };
-//    httplib::Params params = {
-//        { "play", play },{ "moves", "1" }
-//    };
-//
-//    auto res = cli.Get("/lichess", params, headers);
-//    if (!res)
-//        throw LichessException("échec de connexion : " + httplib::to_string(res.error()));
-//    if (res->status != 200)
-//        throw LichessException("erreur HTTP " + to_string(res->status) + " : " + res->body);
-//
-//    json j = json::parse(res->body);
-//    if (j["moves"].empty())
-//        throw LichessException("aucun coup connu dans l'explorateur pour cette position");
-//
-//    return Coup(j["moves"][0]["uci"].get<string>());
-//}
+Coup Plateau::meilleurCoup() const
+{
+    json j = requeteLichess("https://lichess.org", "/api/cloud-eval", { { "fen", toFEN() } });
 
-Coup coupLePlusJoue(const Repertoire& repertoire, const string& ratings) {
-    return coupLePlusJoue(repertoire.getHistorique(), ratings);
+    const string ligne = j["pvs"][0]["moves"].get<string>();
+    return Coup(ligne.substr(0, 4));
 }
-
-//Coup meilleurCoup(const Repertoire& repertoire) {
-//    return meilleurCoup(repertoire.getHistorique());
-//}

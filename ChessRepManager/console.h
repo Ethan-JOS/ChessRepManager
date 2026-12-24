@@ -10,5 +10,4 @@ int lancerConsole();
 
 std::ostream& operator<<(std::ostream& f, const Coup& c);
 std::ostream& operator<<(std::ostream& f, const Plateau& p);
-std::ostream& operator<<(std::ostream& f, const Repertoire& repertoire);
-std::ostream& operator<<(std::ostream& f, const std::vector<Coup>& hist);
+std::ostream& operator<<(std::ostream& f, const std::vector<Coup>& chemin);

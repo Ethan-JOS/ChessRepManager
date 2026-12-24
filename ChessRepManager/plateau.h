@@ -22,8 +22,9 @@ private:
 	int demiCoups = 0;   // depuis la dernière capture ou poussée de pion
 	int numCoup = 1;     // augmente après chaque coup des noirs
 
+	Couleur trait = Blanc;
+
 	void roquer(Pieces& piecesJoueur, std::uint64_t roi, std::uint64_t tour);
-	void compterCoup(Couleur coul, bool remiseAZero);
 
 public:
 
@@ -31,11 +32,15 @@ public:
 	Plateau(const Pieces& blancs, const Pieces& noirs) : piecesB(blancs), piecesN(noirs) {}
 	explicit Plateau(const std::vector<Coup>& coups);
 
+	Couleur getTrait() const { return trait; }
 	bool peutRoquer(Roque r) const { return (roques & r) == r; }
-	void jouerCoup(Coup& c, Couleur coul);
+	void jouerCoup(Coup& c);
 
 	std::uint64_t getPieces(Couleur c, Piece p) const;
 
 	std::string rangee(int i) const;   // i = 0 (1re rangée) à 7 (8e), '.' = case vide
-	std::string toFEN(Couleur trait) const;
+	std::string toFEN() const;
+
+	Coup coupPopulaire(int numero, const std::string& ratings) const;
+	Coup meilleurCoup() const;
 };

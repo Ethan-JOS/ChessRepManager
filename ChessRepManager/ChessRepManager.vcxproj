@@ -155,6 +155,7 @@
     <ClInclude Include="console.h" />
     <ClInclude Include="coup.h" />
     <ClInclude Include="enums.h" />
+    <ClInclude Include="exceptions.h" />
     <ClInclude Include="mode.h" />
     <ClInclude Include="noeud.h" />
     <ClInclude Include="plateau.h" />

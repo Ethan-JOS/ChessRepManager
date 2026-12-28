@@ -1,5 +1,6 @@
 #include <iostream>
 #include "console.h"
+#include "application.h"
 
 int main() {
 #ifdef INTERFACE_GRAPHIQUE

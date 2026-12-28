@@ -1,4 +1,5 @@
 #include "coup.h"
+#include "exceptions.h"
 
 static int indice_1(std::uint64_t x) {
 	int i = 0;
@@ -45,4 +46,9 @@ std::string Coup::toALG() const {
 	std::string alg;
 	if (piece && *piece != Pawn) alg += toChar(*piece);
 	return alg + bitVersCase(dest);
+}
+
+std::ostream& operator<<(std::ostream& f, const Coup& c) {
+	f << c.toUCI();
+	return f;
 }

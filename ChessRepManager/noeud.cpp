@@ -3,6 +3,7 @@
 #include <memory>
 #include <vector>
 #include "coup.h"
+#include "exceptions.h"
 
 Noeud& Noeud::ajouterEnfant(const Coup& c) {
 	for (const auto& enfant : enfants) {
@@ -42,7 +43,7 @@ void Noeud::lire(std::istream& f, bool branche) {
 	while (f.get(c)) {
 		if (c == ' ') {
 			std::string uci(4, '\0');
-			if (!f.read(uci.data(), 4)) throw CoupFormatException("coup incomplet dans le fichier");
+			if (!f.read(uci.data(), 4)) throw FichierFormatException("coup incomplet");
 			curseur = &curseur->ajouterEnfant(Coup(uci));
 		}
 		else if (c == '(') {
@@ -52,8 +53,8 @@ void Noeud::lire(std::istream& f, bool branche) {
 			return;
 		}
 		else {
-			throw CoupFormatException("caractère inattendu dans le fichier");
+			throw FichierFormatException("caractère inattendu");
 		}
 	}
-	if (branche) throw CoupFormatException("parenthèse non fermée dans le fichier");
+	if (branche) throw FichierFormatException("parenthèse non fermée");
 }

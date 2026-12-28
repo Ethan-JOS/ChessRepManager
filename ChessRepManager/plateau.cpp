@@ -1,4 +1,5 @@
 #include "plateau.h"
+#include "exceptions.h"
 
 static void BitsToStr(uint8_t ligne, char c, char* buffer) {
 	for (int i = 0; i < 8; i++) {
@@ -23,7 +24,7 @@ void Plateau::jouerCoup(Coup& c) {
 
 	std::size_t p = 0;
 	while (p < piecesJoueur.size() && !(piecesJoueur[p] & dep)) p++;
-	if (p == piecesJoueur.size()) throw CoupIllegalException("aucune pièce de cette couleur sur la case de départ");
+	if (p == piecesJoueur.size()) throw CoupImpossibleException("aucune pièce de cette couleur sur la case de départ");
 	c.setPiece(static_cast<Piece>(p));
 
 	//ROQUE (noté roi -> sa propre tour : e1h1, e1a1, e8h8, e8a8)
@@ -36,7 +37,7 @@ void Plateau::jouerCoup(Coup& c) {
 	}
 
 	for (std::uint64_t pieces : piecesJoueur)
-		if (pieces & dest) throw CoupIllegalException("case d'arrivée occupée par une de ses propres pièces");
+		if (pieces & dest) throw CoupImpossibleException("case d'arrivée occupée par une de ses propres pièces");
 
 	piecesJoueur[p] &= ~dep;
 	piecesJoueur[p] |= dest;
@@ -68,7 +69,7 @@ void Plateau::jouerCoup(Coup& c) {
 }
 
 void Plateau::roquer(Pieces& piecesJoueur, std::uint64_t roi, std::uint64_t tour) {
-	if (!peutRoquer(static_cast<Roque>(roi | tour))) throw CoupIllegalException("Ce roque n'est plus autorisé");
+	if (!peutRoquer(static_cast<Roque>(roi | tour))) throw CoupImpossibleException("ce roque n'est plus autorisé");
 
 	const bool petit = tour > roi;
 	

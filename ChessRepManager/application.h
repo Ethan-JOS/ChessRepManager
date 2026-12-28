@@ -26,9 +26,13 @@ public:
 
 	void setRep(const std::string& nom);
 
-	std::string infos();
-	std::string traiterCommande(const std::string& entree);
-
+	bool montreCoups() const { return mode->montreCoups(); }
+	void remonter(size_t nb_coups);
+	void sauvegarder();
+	void jouerCoup(Coup c);
+	void jouerMeilleurCoup();
+	void jouerCoupEnregistre(size_t num);
+	void jouerCoupPopulaire();
 	void switchMode();
 
 

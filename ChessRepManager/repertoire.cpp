@@ -1,4 +1,5 @@
 #include "repertoire.h"
+#include "exceptions.h"
 #include <fstream>
 
 void Repertoire::jouerCoup(Coup& c) {
@@ -22,10 +23,10 @@ std::vector<Coup> Repertoire::getCheminCourant() const {
 }
 
 void Repertoire::remonter(size_t nb_coups) {
-	if(courant->getParent() == racine.get()) throw ("Vous êtes à la racine");
+	if(courant == racine.get()) throw RacineException();
 	for (size_t i = 0; i < nb_coups; i++) {
 		courant = courant->getParent();
-		if(courant->getParent() == racine.get()) break;
+		if(courant == racine.get()) break;
 	}
 	plateau = Plateau(getCheminCourant());
 }

@@ -1,13 +1,13 @@
 #include "application.h"
 #include <fstream>
-#include <stdexcept>
+#include "exceptions.h"
 
 using namespace std;
 
 void Repertoire::sauvegarder() const {
 
 	ofstream fichier(getNom());
-	if (!fichier.is_open()) throw runtime_error("Echec à l'ouverture du fichier");
+	if (!fichier.is_open()) throw FichierOuvertureException(getNom());
 
 	racine->ecrire(fichier);
 }

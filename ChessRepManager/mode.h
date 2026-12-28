@@ -1,24 +1,23 @@
 #pragma once
-#include <string>
 #include "repertoire.h"
 
 class Mode {
 public:
 	virtual ~Mode() = default;
 
-	virtual std::string infos(const Repertoire* repCourant) = 0;
-	virtual std::string traiterCommande(const std::string entree, Repertoire* repCourant) = 0;
-
+	virtual bool montreCoups() const { return false; }
+	virtual void jouerCoup(Repertoire* repCourant, const Coup c) = 0;
+	virtual void sauvegarder(const Repertoire* repCourant);
 };
 
 class Edition : public Mode {
 public:
-	std::string infos(const Repertoire* repCourant) override;
-	std::string traiterCommande(const std::string entree, Repertoire* repCourant) override;
+	bool montreCoups() const override { return true; }
+	void jouerCoup(Repertoire* repCourant, Coup c) override;
+	void sauvegarder(const Repertoire* repCourant) override;
 };
 
 class Entrainement : public Mode {
 public:
-	std::string infos(const Repertoire* repCourant) override;
-	std::string traiterCommande(const std::string entree, Repertoire* repCourant) override;
+	void jouerCoup(Repertoire* repCourant, Coup c) override;
 };

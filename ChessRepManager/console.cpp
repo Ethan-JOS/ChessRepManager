@@ -1,6 +1,10 @@
 #include "console.h"
 #include "application.h"
 #include <iostream>
+#include "coup.h"
+#include "exceptions.h"
+#include <sstream>
+
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -15,11 +19,6 @@ void initConsole() {
 
 void effacerEcran() {
 	std::cout << "\x1b[2J\x1b[H" << std::flush;
-}
-
-std::ostream& operator<<(std::ostream& f, const Coup& c) {
-	f << c.toUCI();
-	return f;
 }
 
 std::ostream& operator<<(std::ostream& f, const Plateau& p) {
@@ -44,6 +43,53 @@ std::ostream& operator<<(std::ostream& f, const std::vector<Coup>& chemin) {
 	return f;
 }
 
+static std::string traiterCommande(Application& app, const std::string& entree) {
+	try {
+		if (entree == "mode") {
+			app.switchMode();
+			return "";
+		}
+
+		if (entree == "rem") app.remonter(2);
+
+		if (entree == "rem" || entree == "hist") {
+			std::stringstream f;
+			f << app.getRepertoire().getCheminCourant();
+			return f.str();
+		}
+
+		if (entree == "fen") {
+			return "FEN : " + app.getRepertoire().getPlateau().toFEN();
+		}
+
+		if (entree == "save") app.sauvegarder();
+		else if (entree == "b") app.jouerMeilleurCoup();
+		else if (entree.empty()) app.jouerCoupPopulaire();
+		else if (isdigit(static_cast<unsigned char>(entree[0]))) app.jouerCoupEnregistre(stoi(entree));
+		else app.jouerCoup(Coup(entree));
+		return "";
+	}
+	catch (const std::exception& e) {
+		return e.what();
+	}
+}
+
+static void afficher(const Application& app) {
+	const Repertoire& rep = app.getRepertoire();
+	std::vector<Coup> coups = rep.getCoupsSuivants();
+
+	std::cout << "Répertoire actuel : " << rep.getNom() << "\n\n";
+	std::cout << rep.getPlateau();
+
+	if (app.montreCoups()) {
+		for (std::size_t i = 0; i < coups.size(); i++) {
+			std::cout << "[" << i + 1 << "] : " << coups[i] << "\n";
+		}
+		std::cout << "\n";
+	}
+	else std::cout << "Nombre de coups permis : " << coups.size() << "\n\n";
+}
+
 int lancerConsole() {
 	initConsole();
 	Application& app = Application::donneInstance();
@@ -56,12 +102,12 @@ int lancerConsole() {
 	while (true) {
 		effacerEcran();
 
-		std::cout << app.infos();
+		afficher(app);
 		if (!message.empty()) std::cout << message << "\n";
 		std::cout << "Votre commande (e pour quitter) : ";
 
 		if (!std::getline(std::cin, entree) || entree == "e") break;
-		message = app.traiterCommande(entree);
+		message = traiterCommande(app, entree);
 	}
 	return 0;
 }

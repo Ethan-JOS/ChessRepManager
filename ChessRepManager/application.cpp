@@ -1,10 +1,10 @@
 #include "application.h"
-#include <sstream>
-#include "console.h"
+#include <algorithm>
 #include "requete.h"
+#include "exceptions.h"
 
 const Repertoire& Application::getRepertoire() const {
-	if (repCourant == nullptr) throw std::logic_error("aucun répertoire sélectionné");
+	if (repCourant == nullptr) throw RepertoireAbsentException();
 	return *repCourant;
 }
 
@@ -23,37 +23,40 @@ void Application::switchMode() {
 	mode = m;
 }
 
-std::string Application::infos() {
-	std::stringstream s;
-	s << "Répertoire actuel : " << getNomRepertoire() << "\n\n";
-	s << getRepertoire().getPlateau();
-	s << mode ->infos(repCourant);
-
-	return s.str();
+void Application::remonter(size_t nb_coups) {
+	if (repCourant == nullptr) throw RepertoireAbsentException();
+	repCourant->remonter(nb_coups);
 }
 
-std::string Application::traiterCommande(const std::string& entree) {
-	try {
-		if (entree == "mode") {
-			switchMode();
-			return "";
-		}
-		
-		if (entree == "rem") repCourant->remonter(2);
+void Application::sauvegarder() {
+	if (repCourant == nullptr) throw RepertoireAbsentException();
+	mode->sauvegarder(repCourant);
+}
 
-		if (entree == "rem" || entree == "hist") {
-			std::stringstream f;
-			f << repCourant->getCheminCourant();
-			return f.str();
-		}
+void Application::jouerCoup(Coup c) {
+	if (repCourant == nullptr) throw RepertoireAbsentException();
+	mode->jouerCoup(repCourant, c);
+}
 
-		if (entree == "fen") {
-			return "FEN : " + repCourant->getPlateau().toFEN();
-		}
+void Application::jouerMeilleurCoup() {
+	if (repCourant == nullptr) throw RepertoireAbsentException();
+	Coup c = repCourant->getPlateau().meilleurCoup();
+	jouerCoup(c);
+}
 
-		return mode->traiterCommande(entree, repCourant);
+void Application::jouerCoupPopulaire() { // jouer le coup le plus populaire PAS ENCORE SAVED
+	if (repCourant == nullptr) throw RepertoireAbsentException();
+	std::vector<Coup> saved = repCourant->getCoupsSuivants();
+	for (Coup c : repCourant->getPlateau().coupsPopulaires(saved.size() + 1, "1600,1800")) {
+		if (std::find(saved.begin(), saved.end(), c) == saved.end()) {
+			jouerCoup(c);
+			return;
+		}
 	}
-	catch (const std::exception& e) {
-		return e.what();
-	}
+}
+
+void Application::jouerCoupEnregistre(size_t num) {
+	std::vector<Coup> suivants = getRepertoire().getCoupsSuivants();
+	if (num < 1 || num > suivants.size()) throw IndiceHorsRepertoireException();
+	jouerCoup(suivants[num - 1]);
 }

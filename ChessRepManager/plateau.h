@@ -3,11 +3,6 @@
 #include <vector>
 #include "coup.h"
 
-class CoupIllegalException : public CoupException {
-public:
-	explicit CoupIllegalException(const std::string& i) : CoupException("Coup illégal : " + i) {}
-};
-
 class Plateau {
 	using Pieces = std::array<std::uint64_t, 6>;
 
@@ -41,6 +36,6 @@ public:
 	std::string rangee(int i) const;   // i = 0 (1re rangée) à 7 (8e), '.' = case vide
 	std::string toFEN() const;
 
-	Coup coupPopulaire(int numero, const std::string& ratings) const;
+	std::vector<Coup> coupsPopulaires(size_t nb, const std::string& ratings) const;
 	Coup meilleurCoup() const;
 };

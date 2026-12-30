@@ -164,9 +164,6 @@
     <ClInclude Include="repertoire.h" />
     <ClInclude Include="requete.h" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="test.rep" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

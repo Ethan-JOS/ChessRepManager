@@ -22,6 +22,9 @@ public:
 	const std::string& getNom() const { return nom; }
 	const Plateau& getPlateau() const { return plateau; }
 	std::vector<Coup> getCoupsSuivants() const { return courant->getCoupsSuivants(); }
+	std::vector<Coup> getCoupsSauvegardes() const { return courant->getCoupsSauvegardes(); }
+	Noeud* getCourant() { return courant; }
+	Noeud* getCourant() const { return courant; }
 	std::vector<Coup> getCheminCourant() const;
 
 	void jouerCoup(Coup& c);

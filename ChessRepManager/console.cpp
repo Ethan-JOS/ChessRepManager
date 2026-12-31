@@ -29,8 +29,7 @@ std::ostream& operator<<(std::ostream& f, const Plateau& p) {
 		}
 		f << "\n";
 	}
-	f << "\n";
-	f << "Trait aux " << ((p.getTrait() == Blanc) ? "blancs." : "noirs.") << "\n";
+	f << "\n> Trait aux " << ((p.getTrait() == Blanc) ? "blancs" : "noirs") << "\n";
 	return f;
 }
 
@@ -66,6 +65,7 @@ static std::string traiterCommande(Application& app, const std::string& entree) 
 		else if (entree == "b") app.jouerMeilleurCoup();
 		else if (entree.empty()) app.jouerCoupPopulaire();
 		else if (isdigit(static_cast<unsigned char>(entree[0]))) app.jouerCoupEnregistre(stoi(entree));
+		else if (entree.substr(0,4) == "com " && app.getRepertoire().getCourant()->getParent() != nullptr) app.ajouterCommentaire(entree.substr(4, entree.length() - 4));
 		else app.jouerCoup(Coup(entree));
 		return "";
 	}
@@ -75,11 +75,14 @@ static std::string traiterCommande(Application& app, const std::string& entree) 
 }
 
 static void afficher(const Application& app) {
-	const Repertoire& rep = app.getRepertoire();
-	std::vector<Coup> coups = rep.getCoupsSuivants();
+	const Repertoire& repertoire = app.getRepertoire();
+	std::vector<Coup> coups = repertoire.getCoupsSauvegardes();
 
-	std::cout << "Répertoire actuel : " << rep.getNom() << "\n\n";
-	std::cout << rep.getPlateau();
+	std::cout << "Répertoire actuel : " << repertoire.getNom() << "\n\n";
+	std::cout << repertoire.getPlateau();
+
+	if (app.getRepertoire().getCourant()->getParent() != nullptr) std::cout << "Commentaires : " << repertoire.getCourant()->getCommentaire();
+	std::cout<<"\n\n";
 
 	if (app.montreCoups()) {
 		for (std::size_t i = 0; i < coups.size(); i++) {
@@ -97,7 +100,7 @@ int lancerConsole() {
 
 	std::cout<< "Quel répertoire souhaitez vous modifier ? ";
 	if (!std::getline(std::cin, entree)) return 0;
-	app.setRep(entree);
+	app.setRepertoire(entree);
 
 	while (true) {
 		effacerEcran();

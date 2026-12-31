@@ -10,6 +10,7 @@ void Repertoire::sauvegarder() const {
 	if (!fichier.is_open()) throw FichierOuvertureException(getNom());
 
 	racine->ecrire(fichier);
+	racine->setSauvegarde();
 }
 
 void Repertoire::charger() {
@@ -18,6 +19,7 @@ void Repertoire::charger() {
 	
 	auto nouveau = std::make_unique<Noeud>();
 	nouveau->lire(fichier);
+	nouveau->setSauvegarde();
 
 	racine = std::move(nouveau);
 	courant = racine.get();
